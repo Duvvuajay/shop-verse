@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📋 Admin Orders - SHOP VERSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-orders-container { max-width: 1400px; margin: 20px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .orders-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.95rem; }
+        th, td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: linear-gradient(135deg, #f8f9fa, #e9ecef); font-weight: 600; position: sticky; top: 0; }
+        tr:hover { background: #f8f9fa; }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; color: white; }
+        .status-ordered { background: #007bff; }
+        .status-processing { background: #ffc107; color: black; }
+        .status-shipped { background: #28a745; }
+        .status-delivered { background: #6c757d; }
+        .status-cancelled { background: #dc3545; }
+        .user-info { font-weight: 500; }
+        .address { font-size: 0.9rem; color: #666; max-width: 200px; }
+        .action-buttons button { padding: 6px 12px; margin: 2px; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+        .update-status { background: #007bff; color: white; }
+        .cancel-order { background: #dc3545; color: white; }
+    </style>
+</head>
+<body>
+    <div class="admin-orders-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1>📋 All Orders ({{ orders|length }})</h1>
+            <a href="/admin" style="background: #6c757d; color: white; padding: 12px 20px; text-decoration: none; border-radius: 8px;">← Products</a>
+        </div>
+        
+        {% if orders %}
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Qty/Total</th>
+                    <th>Address</th>
+                    <th>Phone</th>
+                    <th>Payment Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>#{{ loop.index }}</strong></td>
+                    <td class="user-info">{{ order.user }}</td>
+                    <td>{{ order.product.name[:30] }}{% if order.product.name|length > 30 %}...{% endif %}</td>
+                    <td>{{ order.qty }}<br>₹{{ "%.0f"|format(order.total) }}</td>
+                    <td class="address">
+                        {{ order.name }}<br>
+                        {{ order.village }}, {{ order.town }}<br>
+                        {{ order.address|truncate(30) }}<br>
+                        {{ order.pin }}
+                    </td>
+                    <td>{{ order.phone }}</td>
+                    <td>
+                        {% if order.payment_method == 'cash_on_delivery' %}
+                            💰 COD
+                        {% elif order.payment_method == 'digital' %}
+                            💳 Digital
+                        {% elif order.payment_method == 'pay_later' %}
+                            ⏰ EMI ({{ order.payment_details.emi_plan.months if order.payment_details.emi_plan else 'N/A' }} mo)
+                        {% else %}
+                            {{ order.payment_method }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+                    </td>
+                    <td>{{ order.date[:16] }}</td>
+                    <td>
+                        <form action="/admin/update_order_status/{{ order._id }}" method="POST" style="display: inline;">
+                            <select name="status" class="status-select" onchange="this.form.submit()">
+                                <option value="ordered" {% if order.status == 'ordered' %}selected{% endif %}>Ordered</option>
+                                <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>Processing</option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                            </select>
+                        </form>
+                        <button onclick="viewDetails('{{ order._id }}')" style="background:#17a2b8; color:white;">Details</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No orders yet. <a href="/admin">← Back to Products</a></p>
+        {% endif %}
+    </div>
+
+    <script>
+        function viewDetails(orderId) {
+            // Could open modal with full payment/address details
+            alert('Full details view (expandable)');
+        }
+    </script>
+</body>
+</html>
+

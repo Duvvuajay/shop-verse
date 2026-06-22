@@ -1,0 +1,21 @@
+ /* Checkout Specific - No Zoom */
+.checkout-container .product-preview img {
+  width: 200px !important;
+  height: 200px !important;
+  max-width: 200px !important;
+  max-height: 200px !important;
+  object-fit: contain !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+.checkout-container .product-preview img:hover {
+  transform: none !important;
+}
+
+/* Safety: prevent any scale/transform coming from generic card hover styles */
+.checkout-container img,
+.checkout-container .product-image {
+  transform: none !important;
+}
+

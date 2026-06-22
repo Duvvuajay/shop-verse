@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🛒 Cart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .cart-container { max-width: 800px; margin: 50px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        .total { font-size: 1.5rem; font-weight: bold; color: #28a745; }
+        .empty { text-align: center; color: #666; font-size: 1.2rem; }
+    </style>
+</head>
+<body>
+    <div class="cart-container">
+        <h1>🛒 Shopping Cart</h1>
+        {% if cart_items %}
+        <table>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Subtotal</th>
+            </tr>
+            {% for item in cart_items %}
+            <tr>
+                <td>
+                    <img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 10px;">
+                    {{ item.name }}
+                </td>
+                <td>₹{{ "%.0f"|format(item.price) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ "%.0f"|format(item.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        <div class="total">Total: ₹{{ "%.0f"|format(total) }}</div>
+        {% if session.username %}
+        <button onclick="alert('Checkout!')" style="width: 200px; padding: 12px; background: #28a745; color: white;">Checkout</button>
+        {% else %}
+        <a href="/login" style="width: 200px; padding: 12px; background: #28a745; color: white; text-decoration: none; text-align: center; display: inline-block; border-radius: 8px;">Login to Checkout</a>
+        {% endif %}
+        {% else %}
+        <p class="empty">Your cart is empty. <a href="/">Shop now</a></p>
+        {% endif %}
+        <a href="/" style="display: block; text-align: center; margin-top: 20px; color: #007bff;">Continue Shopping</a>
+    </div>
+</body>
+</html>

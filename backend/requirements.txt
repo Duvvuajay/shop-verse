@@ -1,0 +1,8 @@
+flask
+pymongo
+gunicorn
+python-dotenv
+Werkzeug
+flask-socketio
+eventlet
+

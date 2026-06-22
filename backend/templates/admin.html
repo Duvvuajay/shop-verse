@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-panel { max-width: 1200px; margin: 20px auto; }
+        .product-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .add-product-form { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); margin-bottom: 30px; }
+        .delete-btn { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="container">
+        <h1>🔧 Admin Dashboard</h1>
+        
+        {% if session.username %}
+        <p>Welcome Admin <strong>{{ session.username }}</strong> | <a href="/logout">Logout</a></p>
+        {% endif %}
+        
+        <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+            <a href="/admin" style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #007bff, #0056b3); color: white; padding: 20px; text-decoration: none; border-radius: 15px; text-align: center; font-size: 1.3rem; font-weight: bold; box-shadow: 0 8px 25px rgba(0,123,255,0.3);">📦 Products</a>
+            <a href="/admin/orders" style="flex: 1; min-width: 200px; background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 20px; text-decoration: none; border-radius: 15px; text-align: center; font-size: 1.3rem; font-weight: bold; box-shadow: 0 8px 25px rgba(40,167,69,0.3);">📋 Orders</a>
+        </div>
+        
+        <!-- Add Product Form -->
+        <div class="add-product-form">
+            <h2>Add New Product</h2>
+            <form action="/admin/add_product" method="POST" enctype="multipart/form-data">
+                <input type="text" name="name" placeholder="Product Name" required style="width:100%; padding:10px; margin:5px 0;">
+                <input type="number" name="price" placeholder="Price" step="0.01" required style="width:100%; padding:10px; margin:5px 0;">
+                <textarea name="description" placeholder="Description" style="width:100%; padding:10px; margin:5px 0;"></textarea>
+                <input type="text" name="category" placeholder="Category" required style="width:100%; padding:10px; margin:5px 0;">
+                <input type="file" name="image" accept="image/*">
+                <input type="url" name="image_url" placeholder="or Image URL" style="width:100%; padding:10px; margin:5px 0;">
+                <button type="submit" style="background:#28a745; color:white; padding:12px 24px; border:none; border-radius:8px; cursor:pointer;">Add Product</button>
+            </form>
+        </div>
+        
+        <!-- Products List with Delete -->
+        <div style="margin-bottom: 20px;">
+            <form action="/admin" method="GET" style="display: flex;">
+                <input type="text" name="search" placeholder="🔍 Search products..." style="padding:8px 12px; border-radius: 20px 0 0 20px; border:1px solid #ddd; outline:none; flex:1;">
+                <button type="submit" style="padding:8px 16px; background:#ff6b6b; color:white; border:none; border-radius: 0 20px 20px 0; cursor:pointer;">Search</button>
+            </form>
+        </div>
+        <h2>All Products ({{ products|length }})</h2>
+        <table>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for product in products %}
+            <tr>
+                <td><img src="{{ product.image if product.image.startswith('http') else url_for('static', filename='images/' + product.image) }}" width="50" style="border-radius:5px;"></td>
+                <td>{{ product.name }}</td>
+                <td>₹{{ product.price }}</td>
+                <td>{{ product.category }}</td>
+                <td>
+                    {% if product.get('status') == 'available' %}
+                        <span style="color: green; font-weight: bold;">✅ Available</span>
+                    {% else %}
+                        <span style="color: red; font-weight: bold;">❌ Out of Stock</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form action="/admin/toggle_status/{{ product._id }}" method="POST" style="display:inline;">
+                        <input type="checkbox" name="status" value="available" {{ 'checked' if product.get('status') == 'available' }} onchange="this.form.submit()">
+                    </form>
+                    <a href="/admin/edit/{{ product._id }}" style="margin-left:10px;">Edit</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+        
+        <a href="/" style="display:inline-block; margin-top:30px; padding:12px 24px; background:#007bff; color:white; text-decoration:none; border-radius:8px;">← Back to Store</a>
+    </div>
+</body>
+</html>

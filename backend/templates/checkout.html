@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>💳 Checkout</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+    <style>
+        .checkout-container { max-width: 600px; margin: 50px auto; background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .product-preview img { width: 220px; height: 220px; max-width: 100%; object-fit: contain; border-radius: 10px; display: block; margin: 0 auto; transform: none !important; }
+        .total-display { font-size: 1.8rem; font-weight: bold; color: #28a745; text-align: center; margin: 20px 0; }
+        .section { margin-bottom: 30px; }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <h1>💳 Quick Checkout - Dropshipping Ready</h1>
+        <div class="section">
+            <img src="{{ product.image if product.image.startswith('http') else url_for('static', filename='images/' + product.image) }}" alt="{{ product.name }}" class="product-preview">
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.description }}</p>
+            <p><strong>Price:</strong> ₹{{ "%.0f"|format(product.price) }}</p>
+        </div>
+
+        <form method="POST">
+            <div class="section">
+                <h3>📍 Delivery Location</h3>
+                <input type="text" name="pin" placeholder="Pin Code">
+                <input type="text" name="village" placeholder="Village">
+                <input type="text" name="town" placeholder="Nearby Town">
+                <input type="text" name="address" placeholder="Full Address">
+            </div>
+
+            <div class="section">
+                <input type="text" name="name" placeholder="Customer Name">
+                <input type="text" name="phone" placeholder="Phone Number">
+                <label>Quantity:</label>
+                <input type="number" name="qty" value="1" min="1">
+                
+                <h3>💳 Payment Options</h3>
+                <div style="display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap;">
+                    <label style="flex: 1; min-width: 120px; background: #f8f9fa; padding: 15px; border-radius: 10px; border: 2px solid #ddd; cursor: pointer; text-align: center;">
+                        <input type="radio" name="payment_method" value="cash_on_delivery" style="margin-right: 5px;" onchange="showPaymentFields()">
+                        <strong>Cash on Delivery</strong><br><small>💰 Pay at door</small>
+                    </label>
+                    <label style="flex: 1; min-width: 120px; background: linear-gradient(45deg, #667eea, #764ba2); padding: 15px; border-radius: 10px; color: white; cursor: pointer; text-align: center;">
+                        <input type="radio" name="payment_method" value="digital" style="margin-right: 5px;" onchange="showPaymentFields()">
+                        <strong>💳 Card/UPI</strong><br><small>Instant payment</small>
+                    </label>
+                    <label style="flex: 1; min-width: 120px; background: #28a745; padding: 15px; border-radius: 10px; color: white; cursor: pointer; text-align: center;">
+                        <input type="radio" name="payment_method" value="pay_later" style="margin-right: 5px;" onchange="showPaymentFields()">
+                        <strong>⏰ Pay Later</strong><br><small>No Cost EMI ✓</small>
+                    </label>
+                </div>
+
+                <!-- Pay Later EMI Plans + Card -->
+                <div id="emi-plans" style="display: none; margin-top: 20px; padding: 20px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 15px; color: white;">
+                    <h4>📱 No Cost EMI Plans</h4>
+                    <div id="emi-table" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-top: 15px;">
+                        <!-- Dynamic EMI options populated by JS -->
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label><input type="radio" name="emi_months" value="3"> 3 Months</label><br>
+                        <label><input type="radio" name="emi_months" value="6"> 6 Months</label><br>
+                        <label><input type="radio" name="emi_months" value="9"> 9 Months</label><br>
+                        <label><input type="radio" name="emi_months" value="12"> 12 Months</label>
+                    </div>
+                    
+                    <div style="margin-top: 20px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px;">
+                        <h5>💳 Card Details (1st EMI Auto-Debit)</h5>
+                        <input type="text" name="emi_card_number" placeholder="Card Number **** **** **** ****" maxlength="19" pattern="[0-9]{4} [0-9]{4} [0-9]{4} [0-9]{4}">
+                        <input type="text" name="emi_card_holder" placeholder="Card Holder Name">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" name="emi_expiry" placeholder="MM/YY" maxlength="5" pattern="\\d{2}/\\d{2}" style="flex: 1;">
+                            <input type="text" name="emi_cvv" placeholder="CVV" maxlength="3" pattern="\\d{3}" style="flex: 1;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Payment Fields -->
+                <div id="payment-details" style="display: none; margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h4 id="payment-title">Payment Details</h4>
+                    
+                    <!-- Card Form -->
+                    <div id="card-form" style="display: none;">
+                        <input type="text" name="card_number" placeholder="Card Number (**** **** **** ****)" maxlength="19" pattern="[0-9]{4} [0-9]{4} [0-9]{4} [0-9]{4}">
+                        <input type="text" name="card_holder" placeholder="Card Holder Name">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" name="expiry" placeholder="MM/YY" maxlength="5" pattern="\\d{2}/\\d{2}" style="flex: 1;">
+                            <input type="text" name="cvv" placeholder="CVV" maxlength="3" pattern="\\d{3}" style="flex: 1;">
+                        </div>
+                    </div>
+
+                    <!-- UPI Form -->
+                    <div id="upi-form" style="display: none; text-align: center;">
+                        <div style="background: #00bcd4; color: white; width: 200px; height: 200px; margin: 20px auto; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 12px;">
+                            📱 UPI QR Code<br><small>Scan to Pay</small>
+                        </div>
+                        <input type="text" name="upi_id" placeholder="UPI ID (user@paytm)" style="width: 100%; text-align: center;">
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function showPaymentFields() {
+                    const method = document.querySelector('input[name="payment_method"]:checked').value;
+                    const details = document.getElementById('payment-details');
+                    const cardForm = document.getElementById('card-form');
+                    const upiForm = document.getElementById('upi-form');
+                    const title = document.getElementById('payment-title');
+                    const emiPlans = document.getElementById('emi-plans');
+
+                    details.style.display = method === 'cash_on_delivery' ? 'none' : 'block';
+                    emiPlans.style.display = method === 'pay_later' ? 'block' : 'none';
+                    
+                    if (method === 'digital') {
+                        title.textContent = 'Digital Payment Details';
+                        cardForm.style.display = 'block';
+                        upiForm.style.display = 'block';
+                    } else {
+                        cardForm.style.display = 'none';
+                        upiForm.style.display = 'none';
+                    }
+                    
+                    if (method === 'pay_later') {
+                        calculateEMI();
+                    }
+                }
+
+                function calculateEMI() {
+                    const qty = parseInt(document.querySelector('input[name="qty"]').value) || 1;
+                    const price = parseFloat(document.getElementById('total_amount').value) || 0;
+                    const total = price * qty;
+                    
+                    document.getElementById('total-display').textContent = 'Total: ₹' + Math.round(total);
+                    
+                    const table = document.getElementById('emi-table');
+                    table.innerHTML = '';
+                    
+                    const months = [3, 6, 9, 12];
+                    months.forEach(m => {
+                        const monthly = Math.ceil(total / m);
+                        const div = document.createElement('div');
+                        div.style = 'background: rgba(255,255,255,0.2); padding: 10px; border-radius: 8px; text-align: center;';
+                        div.innerHTML = `<strong>${m} mo</strong><br>₹${monthly}/mo`;
+                        table.appendChild(div);
+                    });
+                    
+                    document.querySelector('input[name="emi_months"]').addEventListener('change', function() {
+                        // Highlight selected
+                    });
+                }
+
+                // Init EMI on load
+                document.addEventListener('DOMContentLoaded', function() {
+                    const qtyInput = document.querySelector('input[name="qty"]');
+                    qtyInput.addEventListener('input', calculateEMI);
+                });
+            </script>
+
+            <div class="total-display" id="total-display">Total: ₹{{ "%.0f"|format(product.price) }}</div>
+            <input type="hidden" name="total_amount" id="total_amount" value="{{ product.price }}">
+            <button type="submit" style="width: 100%; padding: 15px; background: linear-gradient(45deg, #28a745, #4caf50); color: white; border: none; border-radius: 10px; font-size: 1.2rem;">🚚 Place Order</button>
+        </form>
+        <a href="/" style="display: block; text-align: center; margin-top: 20px; color: #007bff;">← Back to Store</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🆘 Help Desk</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+    <style>
+        /* Professional Chat CSS - Flipkart/Amazon Style */
+        .help-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .faq-section { margin-bottom: 40px; }
+        .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .faq-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .faq-card h3 { color: #232f3e; margin-bottom: 10px; }
+        
+        /* Chat Widget */
+        .chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 1000; }
+        .chat-bubble { 
+            width: 60px; height: 60px; border-radius: 50%; 
+            background: linear-gradient(135deg, #ff9900, #ff6b00); color: white; 
+            border: none; cursor: pointer; box-shadow: 0 4px 20px rgba(255,153,0,0.4);
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
+            transition: all 0.3s ease; position: relative;
+        }
+        .chat-bubble:hover { transform: scale(1.1); }
+        .pulse { position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; background: #00ff88; border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(0,255,136,0.7); } 70% { box-shadow: 0 0 0 10px rgba(0,255,136,0); } 100% { box-shadow: 0 0 0 0 rgba(0,255,136,0); } }
+        
+        .chat-window { 
+            width: 380px; height: 500px; background: white; 
+            border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); 
+            display: none; flex-direction: column; position: absolute; bottom: 80px; right: 0;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open { display: flex; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .chat-header { background: linear-gradient(135deg, #232f3e, #232f3e); color: white; padding: 20px; border-radius: 20px 20px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; color: white; font-size: 24px; cursor: pointer; }
+        
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; background: #f8f9fa; }
+        .message { margin-bottom: 15px; display: flex; flex-direction: column; }
+        .message.bot { align-items: flex-start; }
+        .message.user { align-items: flex-end; }
+        .message-text { max-width: 80%; padding: 12px 16px; border-radius: 20px; word-wrap: break-word; }
+        .message.bot .message-text { background: linear-gradient(135deg, #e3f2fd, #bbdefb); color: #1565c0; }
+        .message.user .message-text { background: linear-gradient(135deg, #ff6b6b, #ff5252); color: white; }
+        .message-time { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+        
+        .quick-replies { padding: 0 20px 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .quick-replies button { background: #f0f0f0; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        .quick-replies button:hover { background: #e0e0e0; transform: translateY(-1px); }
+        
+        .chat-input-container { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px; }
+        #chat-input { flex: 1; padding: 12px 16px; border: 1px solid #ddd; border-radius: 25px; outline: none; }
+        .chat-input-container button { background: linear-gradient(135deg, #ff6b6b, #ff5252); color: white; border: none; padding: 12px 20px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+        
+        /* Responsive */
+        @media (max-width: 480px) { .chat-window { width: 95vw; height: 70vh; right: 5px; } }
+    </style>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</head>
+<body>
+    <div class="help-container">
+        <!-- FAQ Section -->
+        <div class="faq-section">
+            <h1>🆘 Help & Support</h1>
+            <div class="faq-grid">
+                <div class="faq-card">
+                    <h3>📦 Track Order</h3>
+                    <p>Check status at <a href="/orders">My Orders</a></p>
+                </div>
+                <div class="faq-card">
+                    <h3>💳 Payment Issues</h3>
+                    <p>Cash/UPI/Card/EMI all accepted</p>
+                </div>
+                <div class="faq-card">
+                    <h3>🚚 Delivery</h3>
+                    <p>2-5 days standard delivery</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Professional Chat Widget -->
+        <div class="chat-widget">
+            <button id="chat-bubble" class="chat-bubble">
+                <div class="pulse"></div>
+                💬 Live Chat
+            </button>
+            
+            <div id="chat-window" class="chat-window">
+                <div class="chat-header">
+                    <span>🤖 Shop Verse AI Support</span>
+                    <button id="close-chat" class="close-btn">×</button>
+                </div>
+                <div id="chat-messages" class="chat-messages">
+                    <div class="message bot">
+                        <div class="message-text">Hi! I'm Shop Verse Assistant 👋<br>Ask about orders, payments, delivery or anything!</div>
+                        <div class="message-time">Now</div>
+                    </div>
+                    <div class="quick-replies">
+                        <button onclick="quickReply('order status')">Order Status</button>
+                        <button onclick="quickReply('payment')">Payment</button>
+                        <button onclick="quickReply('delivery')">Delivery</button>
+                        <button onclick="quickReply('return')">Returns</button>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <input type="text" id="chat-input" placeholder="Type your message..." maxlength="500">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📋 My Orders - SHOP VERSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .orders-container { max-width: 900px; margin: 50px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .order-card { 
+            border-left: 5px solid #007bff; 
+            background: #f8f9fa; 
+            border-radius: 15px; 
+            padding: 25px; 
+            margin-bottom: 25px; 
+            transition: all 0.3s ease; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .order-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.15); }
+        .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .order-number { font-size: 1.4rem; font-weight: bold; color: #333; }
+        .order-date { color: #666; font-size: 0.95rem; }
+        .status-badge { 
+            padding: 8px 16px; 
+            border-radius: 25px; 
+            font-weight: bold; 
+            font-size: 0.85rem; 
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .status-ordered { background: linear-gradient(135deg, #007bff, #0056b3); }
+        .status-processing { background: linear-gradient(135deg, #ffc107, #e0a800); color: #212529; }
+        .status-shipped { background: linear-gradient(135deg, #28a745, #1e7e34); }
+        .status-delivered { background: linear-gradient(135deg, #6c757d, #545b62); }
+        .status-cancelled { background: linear-gradient(135deg, #dc3545, #c82333); }
+        .product-details { display: flex; gap: 20px; align-items: center; margin-bottom: 15px; }
+        .product-image { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .product-info h4 { margin: 0 0 5px 0; color: #333; }
+        .delivery-info { 
+            background: rgba(0,123,255,0.1); 
+            padding: 15px; 
+            border-radius: 10px; 
+            margin: 15px 0; 
+            border-left: 4px solid #007bff;
+        }
+        .payment-info { font-size: 0.95rem; color: #666; }
+        .no-orders { text-align: center; padding: 60px 20px; color: #666; }
+        .no-orders svg { font-size: 4rem; margin-bottom: 20px; opacity: 0.5; }
+        @media (max-width: 768px) {
+            .product-details { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orders-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h1>📋 My Orders</h1>
+            <a href="/" style="background: #007bff; color: white; padding: 12px 20px; text-decoration: none; border-radius: 8px; font-weight: 500;">← Continue Shopping</a>
+        </div>
+        
+        {% if orders %}
+            {% for order in orders %}
+            <div class="order-card">
+                <div class="order-header">
+                    <div>
+                        <div class="order-number">Order #{{ loop.index }}</div>
+                        <div class="order-date">Placed: {{ order.date[:16] }}</div>
+                    </div>
+                    <span class="status-badge status-{{ order.status }}">{{ order.status|title }}</span>
+                </div>
+                
+                <div class="product-details">
+                    <img src="{{ order.product.image if order.product.image.startswith('http') else url_for('static', filename='images/' + order.product.image) }}" 
+                         alt="{{ order.product.name }}" class="product-image">
+                    <div>
+                        <h4>{{ order.product.name }}</h4>
+                        <p style="color: #28a745; font-weight: bold; margin: 5px 0;">₹{{ "%.0f"|format(order.total) }} • Qty: {{ order.qty }}</p>
+                    </div>
+                </div>
+                
+                <div class="delivery-info">
+                    <strong>📅 Expected Delivery:</strong> {{ order.expected_delivery }}<br>
+                    <strong>🚚 Tracking:</strong> {{ order.status|title }} {% if order.status == 'shipped' %}(On the way){% endif %}
+                </div>
+                
+                <div style="display: flex; gap: 15px; font-size: 0.9rem; color: #666;">
+                    <div style="flex: 1;">
+                        <strong>Payment:</strong><br>
+                        {% if order.payment_method == 'cash_on_delivery' %}
+                            💰 Cash on Delivery
+                        {% elif order.payment_method == 'digital' %}
+                            💳 Paid (Card/UPI)
+                        {% elif order.payment_method == 'pay_later' %}
+                            ⏰ EMI ({{ order.payment_details.emi_plan.months if order.payment_details.emi_plan else '?' }} mo)
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-orders">
+                <div style="font-size: 4rem;">📦</div>
+                <h2>No orders yet</h2>
+                <p>Your orders will appear here once you place them.</p>
+                <a href="/" style="display: inline-block; margin-top: 20px; padding: 15px 30px; background: #28a745; color: white; text-decoration: none; border-radius: 30px; font-weight: bold;">Start Shopping Now</a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

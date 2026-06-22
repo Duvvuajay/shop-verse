@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ product.name }}</title>
+</head>
+<body>
+
+<h2>{{ product.name }}</h2>
+
+<img src="{{ url_for('static', filename='images/' + product.image) }}" width="300">
+
+<h3>₹{{ product.price }}</h3>
+
+<p>{{ product.description }}</p>
+<p>{{ product.category }}</p>
+
+<a href="{{ url_for('add_to_cart', product_id=product['_id']) }}">
+    Add to Cart
+</a>
+
+</body>
+</html>

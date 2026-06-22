@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⭐ Favorites - SHOP VERSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+    <!-- Navigation (reuse from base if available, else copy nav) -->
+    <nav class="nav-bar">
+        <a href="/">🏠 Home</a>
+        <div class="cart-container">
+            <a href="/cart" class="cart-link">🛒 Cart <span class="cart-badge">{{ cart_count }}</span></a>
+        </div>
+        <a href="/favorites" class="favorites-link">⭐ Favorites <span class="favorites-badge">{{ favorite_count }}</span></a>
+        <a href="/orders">📋 Orders</a>
+        <a href="/help">🆘 Help</a>
+    </nav>
+
+    <div class="top-bar">
+        <div>
+            {% if session.username %}
+                Welcome, {{ session.username }} | <a href="/logout" style="color: #ff6b6b;">Logout</a>
+            {% else %}
+                <a href="/login" style="color: #4ecdc4;">Login</a> | <a href="/register" style="color: #ff6b6b;">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <h1>⭐ Your Favorites ({{ favorite_count }})</h1>
+
+    {% if favorites %}
+    <div class="products-grid">
+        {% for product in favorites %}
+        <div class="product-card">
+            {% set img = product.image if product.image else 'default.jpg' %}
+            <img src="{{ img if img.startswith('http') else url_for('static', filename='images/' + img) }}" 
+                 alt="{{ product.name }}" class="product-image">
+            <div class="product-info">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <button onclick="toggleFavorite('{{ product._id|string }}')" class="favorite-btn filled" id="fav-{{ product._id|string }}">♥</button>
+                </div>
+                <p class="product-description">{{ product.description }}</p>
+                <span class="category-chip">{{ product.category }}</span>
+                <div class="price-badge">₹{{ "%.0f"|format(product.price) }}</div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('add_to_cart', product_id=product._id|string) }}" class="add-to-cart-btn">Add to Cart</a>
+                    <a href="{{ url_for('buy', product_id=product._id|string) }}" class="buy-now-btn">Buy Now</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 50px; color: #666; font-size: 1.2rem;">
+        <p>♡ No favorites yet</p>
+        <a href="/" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #007bff; color: white; text-decoration: none; border-radius: 25px;">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
+

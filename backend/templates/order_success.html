@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎉 Order Confirmed! - SHOP VERSE</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { overflow-x: hidden; }
+        .success-container {
+            max-width: 700px;
+            margin: 0 auto;
+            text-align: center;
+            background: linear-gradient(135deg, #28a745, #4caf50, #20c997);
+            color: white;
+            padding: 80px 40px;
+            border-radius: 30px;
+            box-shadow: 0 30px 80px rgba(40, 167, 69, 0.5);
+            animation: slideInBig 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+        .success-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: rotateGlow 4s linear infinite;
+        }
+        @keyframes slideInBig {
+            from { opacity: 0; transform: translateY(100px) scale(0.8); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .checkmark-circle {
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: bounceIn 1.2s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 0 30px rgba(255,255,255,0.6);
+        }
+        .checkmark {
+            font-size: 5rem;
+            color: #28a745;
+            font-weight: bold;
+            animation: drawCheck 1s ease-out 0.3s both;
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes drawCheck {
+            0% { width: 0; height: 0; transform: translateX(-50%) rotate(45deg); }
+            33% { width: 40px; height: 8px; transform: translateX(-50%) translateY(20px) rotate(45deg); }
+            66% { width: 80px; height: 8px; transform: translateX(-50%) translateY(20px) rotate(45deg); }
+            100% { width: 80px; height: 8px; transform: translateX(-50%) translateY(-20px) rotate(45deg); }
+        }
+        .success-title {
+            font-size: 4rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            animation: glowPulse 1.5s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px rgba(255,255,255,0.8);
+        }
+        @keyframes glowPulse {
+            from { filter: drop-shadow(0 0 10px rgba(255,255,255,0.8)); }
+            to { filter: drop-shadow(0 0 40px rgba(255,255,255,1)); }
+        }
+        .thank-you {
+            font-size: 2.2rem;
+            margin: 40px 0;
+            opacity: 0;
+            animation: fadeInUpBig 1s ease-out 1.5s forwards;
+        }
+        @keyframes fadeInUpBig {
+            to { opacity: 1; transform: translateY(0) scale(1.05); }
+        }
+        .order-details {
+            background: rgba(255,255,255,0.25);
+            padding: 35px;
+            border-radius: 20px;
+            margin: 40px 0;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: slideInLeft 1s ease-out 2s both;
+            opacity: 0;
+        }
+        @keyframes slideInLeft {
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .order-details h3 { color: #ffd700; margin-bottom: 20px; font-size: 1.8rem; }
+        .order-details p { font-size: 1.3rem; margin: 15px 0; }
+        .order-id { 
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e); 
+            color: white; 
+            padding: 12px 25px; 
+            border-radius: 30px; 
+            display: inline-block; 
+            font-weight: bold; 
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .btn-home {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 18px 50px;
+            background: rgba(255,255,255,0.95);
+            color: #28a745;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.4rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: float 3s ease-in-out infinite;
+            opacity: 0;
+            animation-delay: 2.5s;
+            animation-fill-mode: both;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .countdown {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #ffd700;
+        }
+        @media (max-width: 768px) {
+            .success-container { padding: 50px 20px; margin: 20px; }
+            .success-title { font-size: 3rem; }
+            .checkmark-circle { width: 120px; height: 120px; }
+            .checkmark { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="checkmark-circle">
+            <div class="checkmark">✓</div>
+        </div>
+        <div class="success-title">ORDER CONFIRMED!</div>
+        <div class="thank-you">
+            <div>🎉 Thank you for your purchase!</div>
+            <div style="font-size: 1.8rem; font-style: italic; opacity: 0.9;">Order on the way 🚚</div>
+        </div>
+        
+        <div class="order-details">
+            <h3>📦 Order Summary</h3>
+            <p><strong>{{ product.name }}</strong></p>
+            <p>Quantity: {{ request.args.get('qty', 1) }}</p>
+            <p>Total Amount: <strong>₹{{ "%.0f"|format(product.price * (request.args.get('qty', 1)|int)) }}</strong></p>
+            <p class="order-id">Order ID: #{{ product._id|string|truncate(8, true, '')|upper }}</p>
+        </div>
+        
+        <a href="/" class="btn-home">🛍️ Continue Shopping</a>
+        <div class="countdown" id="countdown">Redirecting in <span id="timer">10</span>s...</div>
+    </div>
+
+    <script>
+        // Confetti explosion
+        setTimeout(() => {
+            confetti({
+                particleCount: 100,
+                spread: 120,
+                origin: { y: 0.6 },
+                colors: ['#28a745', '#20c997', '#ffd700', '#ff6b6b', '#4caf50']
+            });
+        }, 800);
+
+        // Auto redirect countdown
+        let timeLeft = 10;
+        const timer = document.getElementById('timer');
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timer.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                window.location.href = '/';
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

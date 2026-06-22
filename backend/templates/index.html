@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 SHOP VERSE - Amazon Style</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+    <!-- Navigation Bar with Cart Dropdown -->
+    <nav class="nav-bar">
+        <a href="/">🏠 Home</a>
+        <div class="search-container">
+            <form action="/" method="GET" style="display: flex;">
+                <input type="text" name="search" placeholder="🔍 Search products..." value="{{ search }}" style="padding:8px 12px; border-radius: 20px 0 0 20px; border:1px solid #ddd; outline:none;">
+                <button type="submit" style="padding:8px 16px; background:#ff6b6b; color:white; border:none; border-radius: 0 20px 20px 0; cursor:pointer;">Search</button>
+            </form>
+        </div>
+        <div class="favorites-container">
+            <a href="/favorites" class="favorites-link">⭐ Favorites <span class="favorites-badge">{{ favorite_count }}</span></a>
+        </div>
+        <div class="cart-container">
+            <a href="/cart" class="cart-link">🛒 Cart <span class="cart-badge">{{ cart_count }}</span></a>
+            <div class="cart-dropdown" id="cart-dropdown">
+                {% if cart_items %}
+                <div class="cart-dropdown-header">
+      +              <h4>Recent Items ({{ cart_count }})</h4>
+                </div>
+                <div class="cart-dropdown-items">
+                    {% for item in cart_items[:3] %}
+                    <div class="cart-dropdown-item">
+                        <img src="{{ item.image if item.image.startswith('http') else url_for('static', filename='images/' + item.image) }}" alt="{{ item.name }}" class="cart-item-img">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">{{ item.name[:25] }}...</div>
+                            <div class="cart-item-price">₹{{ "%.0f"|format(item.subtotal) }}</div>
+                            <div class="cart-item-qty">Qty: {{ item.qty }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="cart-dropdown-footer">
+                    <div class="cart-total">Total: ₹{{ cart_items|sum(attribute='subtotal')|round(0) }}</div>
+                    <a href="/cart" class="view-cart-btn">View Cart</a>
+                    <a href="/cart" class="checkout-btn">Checkout</a>
+                </div>
+                {% else %}
+                <div class="cart-empty">
+                    Your cart is empty
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <a href="/orders">📋 Orders</a>
+        <a href="/help">🆘 Help</a>
+    </nav>
+        <!-- Top Bar with Login/Register -->
+        <div class="top-bar">
+            <div>
+                <strong style="color: white;">Filter: </strong>
+                <a href="/" style="color: #ffd700;">All</a>
+                {% for cat in categories %}
+                    | <a href="/?category={{ cat }}" style="color: #00ff88;">{{ cat }}</a>
+                {% endfor %}
+            </div>
+            <div>
+                {% if session.username %}
+                    Welcome, {{ session.username }} | <a href="/logout" style="color: #ff6b6b;">Logout</a>
+                {% else %}
+                <a href="/login" style="color: #4ecdc4; font-weight: bold;">Login</a> |
+                    <a href="/register" style="color: #ff6b6b; font-weight: bold;">Register</a>
+                {% if session.role == 'admin' %}
+                    | <a href="/admin" style="color: #ffaa00; font-weight: bold;">🔧 Admin</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <h1>🛒 SHOP VERSE</h1>
+
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                {% set img = product.image if product.image else 'default.jpg' %}
+                <img src="{{ img if img.startswith('http') else url_for('static', filename='images/' + img) }}" 
+                     alt="{{ product.name }}" class="product-image">
+
+                <div class="product-info">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <button onclick="toggleFavorite('{{ product._id|string }}')" class="favorite-btn" id="fav-{{ product._id|string }}">♡</button>
+                    </div>
+                    <p class="product-description">{{ product.description }}</p>
+                    <span class="category-chip">{{ product.category }}</span>
+                    <div class="price-badge">₹{{ "%.0f"|format(product.price) }}</div>
+                    {% if product.get('status') != 'out_of_stock' and session.role != 'admin' %}
+                    <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('add_to_cart', product_id=product._id|string) }}" class="add-to-cart-btn" style="flex:1">Add to Cart</a>
+                    <a href="{{ url_for('buy', product_id=product._id|string) }}" class="buy-now-btn" style="flex:1; background: linear-gradient(45deg, #28a745, #4caf50); text-decoration: none; text-align: center; padding: 12px; border-radius: 10px; color: white; font-weight: bold;">Buy Now</a>
+                    </div>
+                    {% elif session.role == 'admin' %}
+                    <div style="text-align: center; padding: 10px; background: #fff3cd; border-radius: 8px; margin-top:10px;">
+                        <a href="/admin" style="color: #856404; font-weight: bold;">Manage in Admin Dashboard →</a>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div style="text-align: center; padding: 15px; background: #ffebee; border-radius: 10px; color: #c62828; font-weight: bold;">
+                        ❌ Out of Stock
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

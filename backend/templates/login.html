@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .form-container { max-width: 400px; margin: 100px auto; padding: 40px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+        button { width: 100%; padding: 12px; background: #ff6b6b; color: white; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>🔐 Login</h2>
+        <form method="POST">
+            <input type="text" name="username" placeholder="Username or admin@gmail.com" required>
+            <input type="password" name="password" placeholder="Password (admin: admin123)" required>
+            <button type="submit">Login</button>
+        </form>
+        <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">
+            <strong>Admin Login:</strong> admin@gmail.com / admin123
+        </p>
+        <p style="text-align: center; margin-top: 20px;">
+            No account? <a href="/register" style="color: #ff6b6b;">Register</a>
+        </p>
+    </div>
+</body>
+</html>
+
